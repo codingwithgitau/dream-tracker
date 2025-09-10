@@ -1,15 +1,25 @@
 <%- include('partials/header', { title: 'Add New Dream' }) %>
 
-<body>
-    <div class="container mt-5">
-    <h1 class="mb-4"> Time to add something new</h1>
-    <form action="/dreams" method="post">
-        <div class="mb-3">
-        <label for="dreamText" class="form-label">Dream: </label>
-        <input type="text" id="dreamText" class="form-control" name="text" required>
-        </div>
-        <button type="submit" class="btn btn-primary">Submit</button>
-    </form>
-    <a href="/" class="btn btn-secondary ms-2">Go back</a>
+<div class="container mt-5">
+  <h1 class="mb-4">Time to add something new</h1>
+  
+  <form action="/dreams" method="post">
+    <!-- Dream name -->
+    <div class="mb-3">
+      <label for="dreamName" class="form-label">Dream:</label>
+      <input type="text" id="dreamName" class="form-control" name="name" required>
     </div>
+
+    <!-- Dream description -->
+    <div class="mb-3">
+      <label for="dreamDescription" class="form-label">Description:</label>
+      <textarea id="dreamDescription" class="form-control" name="description" required></textarea>
+    </div>
+
+    <button type="submit" class="btn btn-primary">Submit</button>
+  </form>
+
+  <a href="/dreams" class="btn btn-secondary ms-2">Go back</a>
+</div>
+
 <%- include('partials/footer') %>

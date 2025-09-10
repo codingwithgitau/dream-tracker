@@ -1,65 +1,26 @@
-const express = require ("express")
+const express = require("express");
 const app = express();
 const methodOverride = require("method-override");
-const { v4: uuid } = require('uuid');
 const path = require("path");
+const mongoose = require("mongoose");
+const Dream = require("./models/dreamModel"); // import model
 
+// Connect to MongoDB
+mongoose.connect('mongodb://127.0.0.1:27017/Dreams')
+  .then(() => console.log("MONGO Connection open"))
+  .catch(err => console.log("MONGO error", err));
 
 app.use(express.urlencoded({ extended: true }));
 app.use(methodOverride("_method"));
-app.set('view engine', 'ejs')
-app.set('views', path.join(__dirname, '/views'));
+app.set("view engine", "ejs");
+app.set("views", path.join(__dirname, "/views"));
 
-    let dreams = [
-      { id: '1', text:'Delve deep into Web Delopment'},
-      { id: '2', text:'Buy a new phone'},
-      { id: '3', text:'Open a money market fund savings account'},
-    ]
+// ---------------- ROUTES ----------------
 
-app.get("/dreams/new", (req, res) => {
-   console.log("Form data:", req.body);
-  res.render("new");
-});
-
-
-app.post("/dreams", (req, res) => {
-  const { text } = req.body;
-  dreams.push({ id: uuid(), text });
-  res.redirect("/dreams");
-});
-
-
-
-app.get("/dreams/:id", (req, res) => {
-  const { id } = req.params;
-  const dream = dreams.find(d => d.id === id); 
-
-  if (!dream) {
-    return res.status(404).send("Dream not found");
-  }
-  res.render("show", { dream });
-});
-
-app.patch("/dreams/:id", (req, res) => {
-  const { id } = req.params;
-  console.log("Form data:", req.body);
-  const newText = req.body.text;
-  const dream = dreams.find(d => d.id === id);
-  if (dream) dream.text = newText;
-  res.redirect("/dreams");
-});
-
-app.get("/dreams/:id/edit", (req, res) => {
-  const { id } = req.params;
-  const dream = dreams.find(d => d.id === id);
-  if (!dream) {
-    return res.status(404).send("Dream not found");
-  }
-  res.render("update", { dream }); 
-});
-
+// Show all dreams + quote
 app.get("/dreams", async (req, res) => {
   try {
+    const dreams = await Dream.find();
     const response = await fetch("https://zenquotes.io/api/random");
     const data = await response.json();
     const quote = data[0].q;
@@ -67,21 +28,83 @@ app.get("/dreams", async (req, res) => {
 
     res.render("index", { dreams, quote, author });
   } catch (err) {
-    console.error("Fetch error:", err);
-    res.render("index", {
-      dreams,
-      quote: "Stay focused and keep building!",
-      author: "Unknown"
-    });
+    console.error(err);
+    const dreams = await Dream.find();
+    res.render("index", { dreams, quote: "Stay focused!", author: "Unknown" });
+  }
+});
+
+// New dream form
+app.get("/dreams/new", (req, res) => {
+  res.render("new");
+});
+
+// Create dream
+app.post("/dreams", async (req, res) => {
+  try {
+    console.log("Form data received:", req.body); // <-- check what’s coming in
+    const { name, description } = req.body;
+    await Dream.create({ name, description });
+    res.redirect("/dreams");
+  } catch (err) {
+    console.error(err);
+    res.status(400).send("Error creating dream. Make sure name & description are filled.");
   }
 });
 
 
-app.delete("/dreams/:id", (req,res) => {
-     dreams = dreams.filter(d => d.id !== req.params.id);
-  res.redirect("/dreams");
-})
 
-app.listen(3000, () => {
-  console.log("Listening on port 3000")
-})
+
+// Show one dream
+app.get("/dreams/:id", async (req, res) => {
+  try {
+    const dream = await Dream.findById(req.params.id);
+    if (!dream) return res.status(404).send("Dream not found");
+    res.render("show", { dream });
+  } catch (err) {
+    console.error(err);
+    res.status(500).send("Error fetching dream");
+  }
+});
+
+// Edit form
+app.get("/dreams/:id/edit", async (req, res) => {
+  try {
+    const dream = await Dream.findById(req.params.id);
+    if (!dream) return res.status(404).send("Dream not found");
+    res.render("update", { dream });
+  } catch (err) {
+    console.error(err);
+    res.status(500).send("Error loading edit form");
+  }
+});
+
+// Update dream
+app.patch("/dreams/:id", async (req, res) => {
+  try {
+    const { name, description } = req.body;
+    await Dream.findByIdAndUpdate(
+      req.params.id,
+      { name, description },
+      { new: true, runValidators: true }
+    );
+    res.redirect("/dreams");
+  } catch (err) {
+    console.error(err);
+    res.status(400).send("Error updating dream");
+  }
+});
+
+// Delete dream
+app.delete("/dreams/:id", async (req, res) => {
+  try {
+    await Dream.findByIdAndDelete(req.params.id);
+    res.redirect("/dreams");
+  } catch (err) {
+    console.error(err);
+    res.status(500).send("Error deleting dream");
+  }
+});
+
+
+app.listen(3000, () => console.log("Listening on port 3000"));

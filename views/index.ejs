@@ -11,13 +11,15 @@
     <% dreams.forEach(dream => { %>
       <li class="list-group-item d-flex justify-content-between align-items-center">
         <div>
-        <strong><%= dream.text %></strong>
+        <strong><%= dream.name %></strong>
+        <p class="mb-1"><%= dream.description %></p>
+
         <div class="mt-2">
-        [<a href="/dreams/<%= dream.id %>">View</a>]
-        [<a href="/dreams/<%= dream.id %>/edit">Edit</a>]
+        [<a href="/dreams/<%= dream._id %>">View</a>]
+        [<a href="/dreams/<%= dream._id %>/edit">Edit</a>]
         </div>
         </div>
-        <form action="/dreams/<%= dream.id %>?_method=DELETE" method="POST" style="display:inline;">
+        <form action="/dreams/<%= dream._id %>?_method=DELETE" method="POST" style="display:inline;">
           <button class="btn btn-sm btn-danger">Delete</button>
         </form>
       </li>
