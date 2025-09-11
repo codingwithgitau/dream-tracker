@@ -15,6 +15,7 @@ A simple web application that helps users log and track their dreams and goals o
 - MongoDB (via Mongoose)
 - EJS
 - HTML/CSS
+- Bootstrap
 
 📁 **Project Structure**
 dream_tracker/
