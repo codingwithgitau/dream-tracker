@@ -18,6 +18,11 @@ app.set("views", path.join(__dirname, "/views"));
 
 // ---------------- ROUTES ----------------
 
+
+app.get("/", (req, res) => {
+  res.redirect("/dreams");
+});
+
 // Show all dreams + quote
 app.get("/dreams", async (req, res) => {
   try {
