@@ -1,3 +1,4 @@
+require('dotenv').config();
 const express = require("express");
 const app = express();
 const methodOverride = require("method-override");
@@ -6,7 +7,7 @@ const mongoose = require("mongoose");
 const Dream = require("./models/dreamModel"); // import model
 
 // Connect to MongoDB
-mongoose.connect('mongodb://127.0.0.1:27017/Dreams')
+mongoose.connect(process.env.MONGO_URL)
   .then(() => console.log("MONGO Connection open"))
   .catch(err => console.log("MONGO error", err));
 
